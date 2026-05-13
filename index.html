@@ -1,0 +1,1278 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CAMARA Number Verification API | Viettel Networks</title>
+  <meta name="description" content="Giải pháp xác thực số điện thoại qua tín hiệu mạng/SIM, giúp giảm ma sát OTP SMS và hỗ trợ các hành trình đăng ký, đăng nhập, khôi phục mật khẩu, xác thực giao dịch." />
+  <style>
+    :root {
+      --viettel-red: #E30613;
+      --red-dark: #B30000;
+      --red-light: #FF2D2D;
+      --black: #0A0A0A;
+      --dark: #1A1A1A;
+      --gray-1: #4A4A4A;
+      --gray-2: #7F7F7F;
+      --gray-3: #CCCCCC;
+      --gray-4: #F5F5F5;
+      --white: #FFFFFF;
+      --shadow-sm: 0 8px 24px rgba(10, 10, 10, 0.06);
+      --shadow-md: 0 18px 48px rgba(10, 10, 10, 0.12);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 28px;
+      --container: 1180px;
+      --font-display: "FS Magistral", "Roboto", Arial, sans-serif;
+      --font-body: "PF BeauSans Pro", "Roboto", Arial, sans-serif;
+      --font-ui: "Roboto", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--black);
+      background: var(--white);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.menu-open { overflow: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea { font: inherit; }
+    img, svg { max-width: 100%; display: block; }
+    section { scroll-margin-top: 92px; }
+
+    .container {
+      width: min(100% - 40px, var(--container));
+      margin-inline: auto;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border: 1px solid rgba(227, 6, 19, 0.18);
+      border-radius: 999px;
+      background: rgba(227, 6, 19, 0.06);
+      color: var(--red-dark);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .section-pad { padding: 96px 0; }
+    .section-pad-sm { padding: 64px 0; }
+    .section-head {
+      max-width: 800px;
+      margin-bottom: 40px;
+    }
+    .section-kicker {
+      color: var(--viettel-red);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+    }
+    h1 {
+      font-size: clamp(42px, 6vw, 72px);
+      font-weight: 800;
+      margin-bottom: 24px;
+    }
+    h2 {
+      font-size: clamp(32px, 4vw, 46px);
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+    h3 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .lead {
+      color: var(--gray-1);
+      font-size: clamp(17px, 2vw, 20px);
+      max-width: 700px;
+    }
+    .muted { color: var(--gray-1); }
+    .small { font-size: 14px; }
+    .mono { font-family: var(--font-ui); }
+
+    .btn {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      transition: transform 200ms ease-out, background 200ms ease-out, border-color 200ms ease-out, color 200ms ease-out, box-shadow 200ms ease-out;
+    }
+    .btn:hover { transform: translateY(-1px) scale(1.02); }
+    .btn:focus-visible, .nav-link:focus-visible, .faq-trigger:focus-visible, .tab-btn:focus-visible, .mobile-toggle:focus-visible {
+      outline: 3px solid rgba(227, 6, 19, 0.35);
+      outline-offset: 3px;
+    }
+    .btn-primary {
+      background: var(--viettel-red);
+      color: var(--white);
+      box-shadow: 0 12px 28px rgba(227, 6, 19, 0.22);
+    }
+    .btn-primary:hover { background: var(--red-dark); }
+    .btn-secondary {
+      background: var(--white);
+      color: var(--black);
+      border: 1px solid var(--gray-3);
+    }
+    .btn-dark {
+      background: var(--black);
+      color: var(--white);
+    }
+    .btn-light-outline {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid rgba(204, 204, 204, 0.65);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+    }
+    .nav {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-width: max-content;
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      min-width: 108px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--viettel-red);
+      font-size: 20px;
+      font-weight: 900;
+      border: 1px solid rgba(227, 6, 19, 0.18);
+    }
+    .brand-mark span { color: var(--black); margin-left: 3px; font-size: 13px; letter-spacing: 0; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+    }
+    .nav-link {
+      border-radius: 999px;
+      padding: 10px 12px;
+      color: var(--gray-1);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 700;
+      transition: color 200ms ease-out, background 200ms ease-out;
+    }
+    .nav-link:hover { color: var(--viettel-red); background: rgba(227, 6, 19, 0.06); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .quick-contact {
+      color: var(--gray-1);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .mobile-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--gray-3);
+      border-radius: 999px;
+      background: var(--white);
+      cursor: pointer;
+    }
+    .mobile-toggle span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      margin: 4px auto;
+      background: var(--black);
+      transition: transform 200ms ease-out, opacity 200ms ease-out;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 86px 0 64px;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(227, 6, 19, 0.12), transparent 28%),
+        linear-gradient(180deg, #fff 0%, #fff 52%, #f7f7f7 100%);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      align-items: center;
+      gap: 56px;
+    }
+    .hero-copy .lead { margin-bottom: 28px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: var(--white);
+      border: 1px solid var(--gray-3);
+      color: var(--gray-1);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--viettel-red);
+    }
+    .social-proof {
+      padding: 14px 16px;
+      border-left: 4px solid var(--viettel-red);
+      background: rgba(255, 255, 255, 0.76);
+      color: var(--gray-1);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-family: var(--font-ui);
+      font-size: 14px;
+    }
+    .hero-visual {
+      position: relative;
+      padding: 28px;
+      border: 1px solid rgba(204, 204, 204, 0.75);
+      border-radius: 36px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: var(--shadow-md);
+    }
+    .flow-card {
+      position: relative;
+      display: grid;
+      gap: 16px;
+    }
+    .flow-row {
+      display: grid;
+      grid-template-columns: 1fr 44px 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+    .flow-node {
+      min-height: 108px;
+      border-radius: 22px;
+      border: 1px solid var(--gray-3);
+      background: var(--white);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .flow-node.dark {
+      background: var(--black);
+      color: var(--white);
+      border-color: rgba(255,255,255,0.14);
+    }
+    .flow-node.red {
+      background: var(--viettel-red);
+      color: var(--white);
+      border-color: transparent;
+    }
+    .flow-node .label {
+      color: inherit;
+      opacity: 0.66;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .flow-node strong { display: block; margin-top: 8px; font-size: 17px; line-height: 1.25; }
+    .flow-arrow {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: rgba(227, 6, 19, 0.08);
+      color: var(--viettel-red);
+      font-weight: 900;
+    }
+    .scroll-indicator {
+      margin-top: 48px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--gray-2);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .trust-strip {
+      padding: 28px 0;
+      border-top: 1px solid var(--gray-3);
+      border-bottom: 1px solid var(--gray-3);
+      background: var(--white);
+    }
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .trust-card, .card {
+      border: 1px solid var(--gray-3);
+      border-radius: var(--radius-md);
+      background: var(--white);
+      padding: 24px;
+      transition: transform 200ms ease-out, box-shadow 200ms ease-out, border-color 200ms ease-out;
+    }
+    .trust-card:hover, .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(227, 6, 19, 0.32);
+      box-shadow: var(--shadow-sm);
+    }
+    .trust-card .icon, .card .icon {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: rgba(227, 6, 19, 0.08);
+      color: var(--viettel-red);
+      font-weight: 900;
+      margin-bottom: 16px;
+    }
+    .trust-card strong { display: block; line-height: 1.25; }
+    .trust-card span { color: var(--gray-1); font-size: 14px; }
+
+    .bg-soft { background: var(--gray-4); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+    .compare-wrap {
+      display: grid;
+      grid-template-columns: 1fr 76px 1fr;
+      align-items: stretch;
+      gap: 18px;
+    }
+    .compare-card {
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      border: 1px solid var(--gray-3);
+      background: var(--white);
+    }
+    .compare-card.after {
+      border-color: rgba(227, 6, 19, 0.35);
+      box-shadow: 0 18px 48px rgba(227, 6, 19, 0.1);
+    }
+    .compare-card h3 { display: flex; align-items: center; gap: 10px; }
+    .compare-card ul, .check-list { padding: 0; margin: 18px 0 0; list-style: none; display: grid; gap: 12px; }
+    .compare-card li, .check-list li {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 10px;
+      color: var(--gray-1);
+    }
+    .compare-card li::before, .check-list li::before {
+      content: "✓";
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(227, 6, 19, 0.09);
+      color: var(--viettel-red);
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .compare-card.before li::before {
+      content: "•";
+      background: var(--gray-4);
+      color: var(--gray-1);
+    }
+    .compare-arrow {
+      display: grid;
+      place-items: center;
+      color: var(--viettel-red);
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .caption-box {
+      margin-top: 24px;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      background: rgba(227, 6, 19, 0.06);
+      color: var(--gray-1);
+      border: 1px solid rgba(227, 6, 19, 0.16);
+    }
+
+    .tabs {
+      border: 1px solid var(--gray-3);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--white);
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-list {
+      display: flex;
+      border-bottom: 1px solid var(--gray-3);
+      background: var(--gray-4);
+    }
+    .tab-btn {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      padding: 18px;
+      cursor: pointer;
+      color: var(--gray-1);
+      font-family: var(--font-ui);
+      font-weight: 900;
+      transition: background 200ms ease-out, color 200ms ease-out;
+    }
+    .tab-btn[aria-selected="true"] { background: var(--white); color: var(--viettel-red); }
+    .tab-panel { display: none; padding: 28px; }
+    .tab-panel.active { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+    pre {
+      margin: 0;
+      overflow: auto;
+      border-radius: 18px;
+      padding: 20px;
+      background: #101010;
+      color: #F6F6F6;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    code { font-family: var(--font-ui); }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+      position: relative;
+    }
+    .timeline-step {
+      position: relative;
+      border: 1px solid var(--gray-3);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      background: var(--white);
+      min-height: 220px;
+    }
+    .step-num {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: var(--viettel-red);
+      color: var(--white);
+      font-weight: 900;
+      margin-bottom: 16px;
+    }
+    .timeline-step p { color: var(--gray-1); font-size: 14px; margin-bottom: 0; }
+
+    .dark-section {
+      background:
+        radial-gradient(circle at 86% 20%, rgba(227, 6, 19, 0.18), transparent 32%),
+        var(--black);
+      color: var(--white);
+    }
+    .dark-section .section-kicker, .dark-section .accent { color: #ff6666; }
+    .dark-section .lead, .dark-section .muted { color: rgba(255,255,255,0.72); }
+    .security-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 42px;
+      align-items: center;
+    }
+    .security-visual {
+      min-height: 360px;
+      border-radius: 34px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.01)),
+        radial-gradient(circle at center, rgba(227, 6, 19, 0.28), transparent 42%);
+      display: grid;
+      place-items: center;
+      padding: 28px;
+    }
+    .shield {
+      width: 190px;
+      height: 230px;
+      border-radius: 48% 48% 42% 42%;
+      background: linear-gradient(180deg, var(--viettel-red), var(--red-dark));
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      font-size: 52px;
+      box-shadow: 0 24px 70px rgba(227, 6, 19, 0.28);
+    }
+    .dark-card {
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: var(--radius-lg);
+      background: rgba(255,255,255,0.06);
+      padding: 28px;
+    }
+    .dark-card .check-list li { color: rgba(255,255,255,0.78); }
+    .dark-card .check-list li::before { background: rgba(227, 6, 19, 0.22); color: #fff; }
+
+    .readiness {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .notice {
+      margin-top: 24px;
+      padding: 18px;
+      border-left: 4px solid var(--viettel-red);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      background: rgba(227, 6, 19, 0.06);
+      color: var(--gray-1);
+    }
+
+    .pricing-card {
+      max-width: 760px;
+      margin: 0 auto;
+      border: 1px solid rgba(227, 6, 19, 0.22);
+      border-radius: 34px;
+      background: var(--white);
+      padding: clamp(28px, 4vw, 46px);
+      box-shadow: var(--shadow-md);
+    }
+    .price-line {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--gray-3);
+      margin-bottom: 24px;
+    }
+    .price { color: var(--viettel-red); font-size: 28px; font-family: var(--font-display); font-weight: 900; }
+    .missing-box {
+      margin-top: 24px;
+      border-radius: var(--radius-sm);
+      background: var(--gray-4);
+      padding: 16px;
+      color: var(--gray-1);
+      font-size: 14px;
+    }
+
+    .faq-wrap {
+      max-width: 900px;
+      margin-inline: auto;
+      display: grid;
+      gap: 12px;
+    }
+    .faq-item {
+      border: 1px solid var(--gray-3);
+      border-radius: var(--radius-md);
+      background: var(--white);
+      overflow: hidden;
+    }
+    .faq-trigger {
+      width: 100%;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border: 0;
+      background: transparent;
+      padding: 18px 22px;
+      text-align: left;
+      cursor: pointer;
+      font-weight: 900;
+    }
+    .faq-trigger span:last-child { color: var(--viettel-red); font-size: 24px; line-height: 1; }
+    .faq-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 250ms ease-out;
+    }
+    .faq-panel p {
+      color: var(--gray-1);
+      margin: 0;
+      padding: 0 22px 20px;
+    }
+    .faq-item.open .faq-panel { max-height: 260px; }
+    .faq-item.open .faq-trigger span:last-child { transform: rotate(45deg); }
+
+    .testimonial-empty {
+      border: 1px dashed var(--gray-3);
+      border-radius: var(--radius-lg);
+      padding: 34px;
+      background: var(--white);
+    }
+    .testimonial-empty strong { color: var(--viettel-red); }
+
+    .final-cta {
+      overflow: hidden;
+      border-radius: 38px;
+      padding: clamp(34px, 6vw, 72px);
+      background:
+        radial-gradient(circle at 85% 20%, rgba(255,255,255,0.13), transparent 28%),
+        linear-gradient(135deg, var(--black), var(--dark));
+      color: var(--white);
+    }
+    .final-cta p { color: rgba(255,255,255,0.76); }
+    .final-cta .cta-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
+
+    .advanced-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .site-footer {
+      background: var(--black);
+      color: var(--white);
+      padding: 64px 0 24px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 0.8fr 1.2fr;
+      gap: 32px;
+      margin-bottom: 42px;
+    }
+    .footer-brand .brand-mark {
+      background: transparent;
+      color: var(--white);
+      border-color: rgba(255,255,255,0.24);
+      justify-content: flex-start;
+      padding-left: 0;
+    }
+    .footer-brand .brand-mark span { color: rgba(255,255,255,0.86); }
+    .footer-title {
+      font-family: var(--font-ui);
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+    .footer-links { display: grid; gap: 8px; color: rgba(255,255,255,0.72); font-size: 14px; }
+    .footer-links a:hover { color: #fff; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding-top: 18px;
+      color: rgba(255,255,255,0.64);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .sticky-cta {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      z-index: 45;
+      transform: translateX(-50%) translateY(120px);
+      width: min(calc(100% - 32px), 680px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      padding: 10px 10px 10px 20px;
+      color: var(--white);
+      background: rgba(10,10,10,0.92);
+      box-shadow: var(--shadow-md);
+      transition: transform 250ms ease-out;
+    }
+    .sticky-cta.show { transform: translateX(-50%) translateY(0); }
+    .sticky-cta strong { font-size: 14px; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1), transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1080px) {
+      .nav-links, .quick-contact, .nav-actions .btn { display: none; }
+      .mobile-toggle { display: block; }
+      .nav-links.mobile-open {
+        position: fixed;
+        inset: 72px 16px auto 16px;
+        display: grid;
+        gap: 8px;
+        padding: 18px;
+        border: 1px solid var(--gray-3);
+        border-radius: 24px;
+        background: var(--white);
+        box-shadow: var(--shadow-md);
+      }
+      .nav-links.mobile-open .mobile-only { display: inline-flex; }
+      .hero-grid, .security-grid, .readiness { grid-template-columns: 1fr; }
+      .trust-grid, .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3, .advanced-grid { grid-template-columns: repeat(2, 1fr); }
+      .timeline { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (min-width: 1081px) {
+      .mobile-only { display: none; }
+    }
+
+    @media (max-width: 760px) {
+      .container { width: min(100% - 28px, var(--container)); }
+      .section-pad { padding: 72px 0; }
+      .hero { padding-top: 58px; }
+      .hero-grid { gap: 34px; }
+      .hero-ctas, .final-cta .cta-actions { flex-direction: column; align-items: stretch; }
+      .btn { width: 100%; }
+      .hero-visual { padding: 18px; border-radius: 26px; }
+      .flow-row { grid-template-columns: 1fr; }
+      .flow-arrow { width: 100%; border-radius: 16px; transform: rotate(90deg); }
+      .trust-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+      .trust-card { min-width: 245px; scroll-snap-align: start; }
+      .grid-2, .grid-3, .advanced-grid, .timeline, .footer-grid { grid-template-columns: 1fr; }
+      .compare-wrap { grid-template-columns: 1fr; }
+      .compare-arrow { transform: rotate(90deg); }
+      .tab-list { display: grid; }
+      .tab-panel.active { grid-template-columns: 1fr; }
+      .timeline-step { min-height: auto; }
+      .price-line { align-items: flex-start; flex-direction: column; }
+      .footer-bottom { display: grid; }
+      .sticky-cta { border-radius: 22px; align-items: stretch; flex-direction: column; padding: 14px; }
+      .sticky-cta .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" aria-label="Thanh điều hướng chính">
+    <div class="container nav">
+      <a href="#tong-quan" class="brand" aria-label="Viettel Networks trang chủ">
+        <span class="brand-mark" aria-hidden="true">viettel<span>networks</span></span>
+      </a>
+      <nav class="nav-links" id="mainNav" aria-label="Menu chính">
+        <a class="nav-link" href="#tong-quan">Tổng quan</a>
+        <a class="nav-link" href="#loi-ich">Lợi ích</a>
+        <a class="nav-link" href="#cach-hoat-dong">Cách hoạt động</a>
+        <a class="nav-link" href="#use-case">Use case</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+        <a class="btn btn-primary mobile-only" href="#lien-he">Liên hệ tư vấn</a>
+      </nav>
+      <div class="nav-actions">
+        <span class="quick-contact">Chat/SĐT: [CẦN BỔ SUNG]</span>
+        <a class="btn btn-primary" href="#lien-he">Liên hệ tư vấn</a>
+        <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Mở menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="tong-quan">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <span class="eyebrow">Authentication and Fraud Prevention API</span>
+          <h1>Xác thực số điện thoại nhanh hơn, ít ma sát hơn, an toàn hơn</h1>
+          <p class="lead">CAMARA Number Verification giúp doanh nghiệp xác minh số điện thoại đang gắn với thiết bị hoặc SIM của người dùng thông qua cơ chế của nhà mạng, thay vì yêu cầu nhập mã OTP SMS thủ công.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#trien-khai">Tìm hiểu cách triển khai</a>
+            <a class="btn btn-secondary" href="#cach-hoat-dong">Xem luồng hoạt động</a>
+          </div>
+          <div class="hero-badges" aria-label="Điểm trấn an">
+            <span class="badge">Silent authentication</span>
+            <span class="badge">Giảm thao tác OTP SMS</span>
+            <span class="badge">Dựa trên tín hiệu mạng/SIM</span>
+          </div>
+          <div class="social-proof">Social proof mini: <strong>[CẦN BỔ SUNG]</strong> số user, rating, khách hàng, số liệu triển khai hoặc đối tác được phép công bố.</div>
+          <a class="scroll-indicator" href="#uy-tin" aria-label="Cuộn xuống phần uy tín">Cuộn để khám phá ↓</a>
+        </div>
+
+        <div class="hero-visual reveal" aria-label="Sơ đồ luồng xác thực Number Verification">
+          <div class="flow-card">
+            <div class="flow-row">
+              <div class="flow-node">
+                <span class="label">Ứng dụng</span>
+                <strong>Mobile App / Web</strong>
+                <p class="small muted">Khởi tạo hành trình xác thực.</p>
+              </div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-node dark">
+                <span class="label">Backend</span>
+                <strong>API Consumer</strong>
+                <p class="small muted">Nhận access token đúng scope.</p>
+              </div>
+            </div>
+            <div class="flow-row">
+              <div class="flow-node red">
+                <span class="label">Token</span>
+                <strong>Access token</strong>
+                <p class="small">One-time, short-lived.</p>
+              </div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="flow-node">
+                <span class="label">Nhà mạng</span>
+                <strong>API Provider + Network/SIM</strong>
+                <p class="small muted">Xác minh số thuê bao gắn với thiết bị.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust-strip" id="uy-tin" aria-labelledby="trust-heading">
+      <h2 id="trust-heading" class="sr-only" style="position:absolute;left:-9999px">Thông tin uy tín kỹ thuật</h2>
+      <div class="container trust-grid">
+        <article class="trust-card reveal"><div class="icon">A</div><strong>CAMARA/Open Gateway</strong><span>Thuộc nhóm Authentication and Fraud Prevention.</span></article>
+        <article class="trust-card reveal"><div class="icon">S</div><strong>Trạng thái: API Stable</strong><span>Thông tin trạng thái kỹ thuật công khai.</span></article>
+        <article class="trust-card reveal"><div class="icon">R</div><strong>Repository: Incubating</strong><span>Phù hợp giai đoạn chuẩn hóa hệ sinh thái.</span></article>
+        <article class="trust-card reveal"><div class="icon">V</div><strong>Phiên bản công khai</strong><span>v0.3.1, v1.0.0, v2.0.0, v2.1.0</span></article>
+      </div>
+    </section>
+
+    <section class="section-pad" id="loi-ich">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">Lợi ích</div>
+          <h2>Lợi ích cốt lõi cho hành trình xác thực số điện thoại</h2>
+          <p class="lead">Tập trung vào trải nghiệm ít ma sát, tín hiệu đáng tin cậy và khả năng tích hợp rõ ràng cho doanh nghiệp.</p>
+        </div>
+        <div class="grid-2">
+          <article class="card reveal"><div class="icon">01</div><h3>Giảm ma sát người dùng</h3><p class="muted">Người dùng không cần chờ SMS, đọc mã, chuyển ứng dụng hoặc nhập OTP. Việc xác minh diễn ra trong nền, giúp trải nghiệm liền mạch hơn.</p></article>
+          <article class="card reveal"><div class="icon">02</div><h3>Tăng độ tin cậy của xác thực</h3><p class="muted">Tín hiệu xác thực đến từ mạng di động/SIM thay vì chỉ dựa vào mã SMS có thể bị chuyển tiếp hoặc bị lừa nhập.</p></article>
+          <article class="card reveal"><div class="icon">03</div><h3>Chuẩn hóa tích hợp</h3><p class="muted">CAMARA cung cấp giao diện thống nhất để doanh nghiệp khai thác năng lực xác thực từ mạng di động, giảm phụ thuộc vào tích hợp riêng lẻ từng nhà mạng khi hệ sinh thái được hỗ trợ tại thị trường mục tiêu.</p></article>
+          <article class="card reveal"><div class="icon">04</div><h3>Hỗ trợ vận hành</h3><p class="muted"><code>x-correlator</code>, scope rõ ràng, OpenAPI spec và tài liệu release hỗ trợ tích hợp, kiểm thử, truy vết và giám sát.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-pad bg-soft" id="so-sanh">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">So sánh</div>
+          <h2>Ít thao tác hơn so với OTP SMS truyền thống</h2>
+        </div>
+        <div class="compare-wrap">
+          <article class="compare-card before reveal">
+            <h3>Trước — OTP SMS</h3>
+            <ul>
+              <li>Chờ tin nhắn.</li>
+              <li>Đọc mã.</li>
+              <li>Chuyển ứng dụng.</li>
+              <li>Nhập mã.</li>
+              <li>Có khả năng nhập sai hoặc bị lừa cung cấp mã.</li>
+            </ul>
+          </article>
+          <div class="compare-arrow" aria-hidden="true">→</div>
+          <article class="compare-card after reveal">
+            <h3>Sau — Number Verification</h3>
+            <ul>
+              <li>Xác minh diễn ra trong nền thông qua tín hiệu mạng/SIM.</li>
+              <li>Người dùng không cần nhập OTP thủ công.</li>
+              <li>Backend nhận kết quả xác thực qua API.</li>
+              <li>Phù hợp với các luồng cần giảm ma sát.</li>
+            </ul>
+          </article>
+        </div>
+        <div class="caption-box reveal">API hỗ trợ giảm bước nhập OTP SMS và giảm rủi ro phishing trong các hành trình đăng ký, đăng nhập, khôi phục mật khẩu và xác thực giao dịch.</div>
+      </div>
+    </section>
+
+    <section class="section-pad" id="demo-api">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">Demo API</div>
+          <h2>Hai cách xác minh số điện thoại</h2>
+          <p class="lead">Nội dung đủ rõ cho cả product owner và technical stakeholder, với endpoint, điều kiện payload và lưu ý vận hành.</p>
+        </div>
+        <div class="tabs reveal">
+          <div class="tab-list" role="tablist" aria-label="Hai cách xác minh số điện thoại">
+            <button class="tab-btn" role="tab" aria-selected="true" aria-controls="tab-verify" id="btn-verify" data-tab="tab-verify">POST /verify</button>
+            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-device" id="btn-device" data-tab="tab-device">GET /device-phone-number</button>
+          </div>
+          <div class="tab-panel active" role="tabpanel" id="tab-verify" aria-labelledby="btn-verify">
+            <div>
+              <h3>Kiểm tra khớp số điện thoại</h3>
+              <p class="muted">Kiểm tra số điện thoại dạng plain text hoặc hashed có khớp với số điện thoại gắn với access token hay không. Kết quả trả về <code>true/false</code>.</p>
+              <ul class="check-list">
+                <li>Chỉ gửi một trong hai trường: <code>phoneNumber</code> hoặc <code>hashedPhoneNumber</code>.</li>
+                <li><code>phoneNumber</code> dùng chuẩn E.164, ví dụ <code>+123456789</code>.</li>
+                <li><code>hashedPhoneNumber</code> là SHA-256 dạng hex theo E.164, gồm 64 ký tự hexadecimal.</li>
+              </ul>
+            </div>
+<pre aria-label="Ví dụ request POST verify"><code>POST /number-verification/v2/verify
+Authorization: Bearer &lt;access_token&gt;
+x-correlator: 7f3a8b1d-2c44-4c86-9f76-demo
+Content-Type: application/json
+
+{
+  "phoneNumber": "+123456789"
+}
+
+Response 200
+{
+  "devicePhoneNumberVerified": true
+}</code></pre>
+          </div>
+          <div class="tab-panel" role="tabpanel" id="tab-device" aria-labelledby="btn-device">
+            <div>
+              <h3>Trả về số điện thoại gắn với token</h3>
+              <p class="muted">Trả về số điện thoại gắn với access token để API consumer tự đối chiếu trong hệ thống của mình.</p>
+              <ul class="check-list">
+                <li>Header <code>x-correlator</code> dùng làm correlation ID để hỗ trợ truy vết.</li>
+                <li>Access token cần đúng scope Number Verification.</li>
+                <li>Backend của API consumer là nơi gọi API, không nên gọi trực tiếp từ frontend.</li>
+              </ul>
+            </div>
+<pre aria-label="Ví dụ request GET device phone number"><code>GET /number-verification/v2/device-phone-number
+Authorization: Bearer &lt;access_token&gt;
+x-correlator: 7f3a8b1d-2c44-4c86-9f76-demo
+
+Response 200
+{
+  "devicePhoneNumber": "+123456789"
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-pad bg-soft" id="cach-hoat-dong">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">Cách thức hoạt động</div>
+          <h2>Luồng xác thực khái quát</h2>
+          <p class="lead">Phân biệt rõ frontend, backend, API provider và mạng di động/SIM trong hành trình xác thực.</p>
+        </div>
+        <div class="timeline">
+          <article class="timeline-step reveal"><div class="step-num">1</div><h3>Người dùng bắt đầu hành trình</h3><p>Người dùng mở ứng dụng hoặc website trên thiết bị di động.</p></article>
+          <article class="timeline-step reveal"><div class="step-num">2</div><h3>Ứng dụng khởi tạo xác thực</h3><p>Ứng dụng khởi tạo luồng xác thực/ủy quyền theo CAMARA Security and Interoperability Profile và thỏa thuận onboarding với API provider.</p></article>
+          <article class="timeline-step reveal"><div class="step-num">3</div><h3>Backend nhận access token</h3><p>API consumer nhận access token 3-legged cho đúng người dùng và đúng scope Number Verification.</p></article>
+          <article class="timeline-step reveal"><div class="step-num">4</div><h3>Gọi API xác minh</h3><p>Backend gọi <code>/verify</code> hoặc <code>/device-phone-number</code> tới API provider.</p></article>
+          <article class="timeline-step reveal"><div class="step-num">5</div><h3>Nhà mạng xác định số thuê bao</h3><p>API provider dùng thông tin mạng/SIM để xác định số điện thoại gắn với thiết bị.</p></article>
+          <article class="timeline-step reveal"><div class="step-num">6</div><h3>Ứng dụng quyết định bước tiếp theo</h3><p>Ứng dụng cho phép đăng ký, đăng nhập, khôi phục mật khẩu, xác thực giao dịch hoặc chuyển sang kiểm tra bổ sung.</p></article>
+        </div>
+        <p style="margin-top: 28px"><a class="btn btn-primary" href="#trien-khai">Xem yêu cầu triển khai</a></p>
+      </div>
+    </section>
+
+    <section class="section-pad" id="use-case">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">Use case</div>
+          <h2>Phù hợp cho nhiều hành trình số cần xác thực số điện thoại</h2>
+        </div>
+        <div class="grid-3">
+          <article class="card reveal"><div class="icon">↗</div><h3>Onboarding / đăng ký tài khoản</h3><p class="muted">Xác minh người dùng sở hữu số điện thoại đăng ký mà không cần nhập OTP SMS, giúp giảm rớt phễu đăng ký.</p></article>
+          <article class="card reveal"><div class="icon">⎋</div><h3>Đăng nhập nhanh</h3><p class="muted">Dùng số điện thoại và tín hiệu mạng/SIM làm lớp xác thực nền thay cho mật khẩu trong một số tình huống phù hợp.</p></article>
+          <article class="card reveal"><div class="icon">↺</div><h3>Khôi phục mật khẩu</h3><p class="muted">Thay thế hoặc bổ trợ OTP SMS trong luồng quên mật khẩu, giảm nguy cơ phishing mã OTP.</p></article>
+          <article class="card reveal"><div class="icon">₫</div><h3>Xác thực giao dịch</h3><p class="muted">Kiểm tra số điện thoại/SIM tại thời điểm giao dịch nhạy cảm trước khi cho phép thực hiện.</p></article>
+          <article class="card reveal"><div class="icon">▣</div><h3>Device binding</h3><p class="muted">Gắn tài khoản với thiết bị/SIM đáng tin cậy, hỗ trợ phát hiện đăng nhập bất thường.</p></article>
+          <article class="card reveal"><div class="icon">☎</div><h3>Chăm sóc khách hàng</h3><p class="muted">Xác minh thuê bao trước khi hiển thị thông tin tài khoản hoặc xử lý yêu cầu nhạy cảm.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-pad dark-section" id="bao-mat">
+      <div class="container security-grid">
+        <div class="security-visual reveal" aria-hidden="true"><div class="shield">✓</div></div>
+        <div class="reveal">
+          <div class="section-kicker">Bảo mật & quyền riêng tư</div>
+          <h2>Thiết kế cho dữ liệu định danh cá nhân</h2>
+          <p class="lead">Number Verification xử lý dữ liệu định danh cá nhân, vì vậy triển khai cần ưu tiên bảo mật, minh bạch và tuân thủ pháp lý tại từng thị trường.</p>
+          <div class="dark-card">
+            <ul class="check-list">
+              <li>Access token cho Number Verification là token một lần.</li>
+              <li>Không dùng refresh token.</li>
+              <li>Token có thời hạn ngắn, tối đa 300 giây.</li>
+              <li>Luồng token 3-legged giúp gắn request với đúng người dùng và đúng scope.</li>
+              <li>Cần quản lý đồng ý, opt-in/opt-out, mục đích xử lý và lưu vết kiểm toán.</li>
+              <li>Không nên lưu trữ số điện thoại rõ nếu không cần thiết.</li>
+              <li>Ưu tiên hashing, phân quyền truy cập, logging có kiểm soát.</li>
+              <li>Giảm dữ liệu nhạy cảm trong log.</li>
+            </ul>
+          </div>
+          <p class="small muted" style="margin-top:16px">Link chính sách bảo mật: <strong>[CẦN BỔ SUNG]</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-pad" id="trien-khai">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">Triển khai</div>
+          <h2>Những điều cần chuẩn bị trước khi triển khai</h2>
+          <p class="lead">Number Verification phụ thuộc phạm vi cung cấp của từng nhà mạng, từng quốc gia và chính sách thương mại của API provider.</p>
+        </div>
+        <div class="readiness">
+          <article class="card reveal">
+            <div class="icon">✓</div>
+            <h3>Điều kiện triển khai</h3>
+            <ul class="check-list">
+              <li>Onboarding với API provider.</li>
+              <li>Cấu hình client, redirect, scope và chứng thực.</li>
+              <li>Thiết lập môi trường test.</li>
+              <li>Làm rõ quota, chính sách giá và phạm vi coverage.</li>
+              <li>Thiết kế fallback khi API không khả dụng, không có coverage hoặc nhận lỗi.</li>
+            </ul>
+          </article>
+          <article class="card reveal">
+            <div class="icon">↳</div>
+            <h3>Fallback đề xuất</h3>
+            <ul class="check-list">
+              <li>OTP.</li>
+              <li>Biometric.</li>
+              <li>KYC.</li>
+              <li>Call center.</li>
+              <li>Kiểm tra bổ sung.</li>
+            </ul>
+          </article>
+        </div>
+        <div class="notice reveal"><strong>Lưu ý kết nối:</strong> Luồng không có temporary token thường cần thiết bị kết nối qua mạng di động. Wi-Fi cần luồng hỗ trợ TS.43 temporary token hoặc fallback phù hợp.</div>
+      </div>
+    </section>
+
+    <section class="section-pad bg-soft" id="pricing">
+      <div class="container">
+        <div class="section-head reveal" style="margin-inline:auto;text-align:center">
+          <div class="section-kicker">Bảng giá</div>
+          <h2>Gói triển khai</h2>
+          <p class="lead" style="margin-inline:auto">Liên hệ để trao đổi phạm vi triển khai, coverage, quota, môi trường test và chính sách thương mại với API provider.</p>
+        </div>
+        <article class="pricing-card reveal">
+          <div class="price-line">
+            <div>
+              <div class="section-kicker">Tên gói</div>
+              <h3>Doanh nghiệp</h3>
+            </div>
+            <div class="price">Liên hệ báo giá</div>
+          </div>
+          <ul class="check-list">
+            <li>Tư vấn phạm vi triển khai.</li>
+            <li>Làm rõ coverage.</li>
+            <li>Làm rõ quota.</li>
+            <li>Thiết lập môi trường test.</li>
+            <li>Định nghĩa fallback.</li>
+            <li>Hỗ trợ tích hợp kỹ thuật.</li>
+          </ul>
+          <p style="margin-top:26px"><a class="btn btn-primary" href="#lien-he">Liên hệ tư vấn triển khai</a></p>
+          <div class="missing-box">
+            <strong>Thông tin còn thiếu:</strong> [CẦN BỔ SUNG] giá cụ thể; [CẦN BỔ SUNG] tên gói thương mại chính thức; [CẦN BỔ SUNG] quota; [CẦN BỔ SUNG] chính sách dùng thử; [CẦN BỔ SUNG] cam kết SLA; [CẦN BỔ SUNG] điều kiện thương mại cụ thể.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-pad" id="faq">
+      <div class="container">
+        <div class="section-head reveal" style="margin-inline:auto;text-align:center">
+          <div class="section-kicker">FAQ</div>
+          <h2>Câu hỏi thường gặp</h2>
+        </div>
+        <div class="faq-wrap reveal">
+          <article class="faq-item open"><button class="faq-trigger" type="button"><span>Number Verification có thay thế hoàn toàn OTP SMS không?</span><span aria-hidden="true">+</span></button><div class="faq-panel"><p>API giúp giảm bước nhập OTP SMS và có thể thay thế hoặc bổ trợ OTP SMS trong một số luồng phù hợp. Với nghiệp vụ rủi ro cao, nên kết hợp thêm nhiều tín hiệu và mô hình đánh giá rủi ro.</p></div></article>
+          <article class="faq-item"><button class="faq-trigger" type="button"><span>API xác minh bằng cách nào?</span><span aria-hidden="true">+</span></button><div class="faq-panel"><p>API sử dụng tín hiệu mạng di động/SIM để xác định số điện thoại gắn với thiết bị, sau đó trả kết quả cho backend qua <code>/verify</code> hoặc <code>/device-phone-number</code>.</p></div></article>
+          <article class="faq-item"><button class="faq-trigger" type="button"><span>Người dùng có cần nhập mã OTP không?</span><span aria-hidden="true">+</span></button><div class="faq-panel"><p>Mục tiêu của API là xác thực không tương tác. Người dùng không cần đọc SMS, nhập mã OTP hoặc cài thêm ứng dụng xác thực.</p></div></article>
+          <article class="faq-item"><button class="faq-trigger" type="button"><span>API có hỗ trợ Wi-Fi không?</span><span aria-hidden="true">+</span></button><div class="faq-panel"><p>Phiên bản v2.0.0 bổ sung hướng hỗ trợ xác thực qua Wi-Fi nhờ phương thức có temporary token TS.43. Trường hợp Wi-Fi cần luồng hỗ trợ TS.43 temporary token hoặc fallback phù hợp.</p></div></article>
+          <article class="faq-item"><button class="faq-trigger" type="button"><span>Token của API có yêu cầu gì?</span><span aria-hidden="true">+</span></button><div class="faq-panel"><p>Access token cho Number Verification phải là token một lần, không dùng refresh token và có thời hạn ngắn, tối đa 300 giây.</p></div></article>
+          <article class="faq-item"><button class="faq-trigger" type="button"><span>Có nên lưu số điện thoại rõ trong hệ thống không?</span><span aria-hidden="true">+</span></button><div class="faq-panel"><p>Không nên lưu trữ số điện thoại rõ nếu không cần thiết. Nên ưu tiên hashing, phân quyền truy cập, logging có kiểm soát và giảm dữ liệu nhạy cảm trong log.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-pad bg-soft" id="case-study">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">Đánh giá & câu chuyện thành công</div>
+          <h2>Chỉ hiển thị khi có dữ liệu chính thức</h2>
+        </div>
+        <div class="testimonial-empty reveal">
+          <p><strong>[CẦN BỔ SUNG]</strong> testimonial, tên khách hàng, logo công ty, kết quả cụ thể bằng số, video testimonial hoặc case study.</p>
+          <p class="muted">Thông tin cần có: tên khách hàng hoặc ngành triển khai, vấn đề trước khi dùng Number Verification, kết quả sau triển khai nếu có số liệu được phép công bố, người phát ngôn, chức danh, logo, ảnh hoặc quote đã được phê duyệt.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-pad" id="lien-he">
+      <div class="container">
+        <div class="final-cta reveal">
+          <span class="eyebrow" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.18);color:#fff">CTA</span>
+          <h2>Sẵn sàng nâng cấp trải nghiệm xác thực số điện thoại?</h2>
+          <p class="lead">CAMARA Number Verification giúp doanh nghiệp giảm phụ thuộc vào OTP SMS, cải thiện trải nghiệm người dùng và bổ sung một lớp xác thực dựa trên tín hiệu mạng/SIM.</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="mailto:[CẦN BỔ SUNG]">Liên hệ tư vấn triển khai</a>
+            <a class="btn btn-light-outline" href="#cach-hoat-dong">Xem lại luồng hoạt động</a>
+          </div>
+          <p class="small" style="margin:18px 0 0">Nội dung tư vấn cần làm rõ phạm vi coverage, API provider, quota, chính sách thương mại và phương án fallback phù hợp.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-pad-sm bg-soft" id="nang-cao">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">Thành phần nâng cao</div>
+          <h2>Các thành phần có thể bật khi có dữ liệu/kênh thật</h2>
+        </div>
+        <div class="advanced-grid">
+          <article class="card reveal"><div class="icon">▤</div><h3>Sticky CTA Bar</h3><p class="muted">Đã triển khai khi cuộn: “Liên hệ tư vấn triển khai Number Verification”.</p></article>
+          <article class="card reveal"><div class="icon">💬</div><h3>Live Chat / Chatbot</h3><p class="muted">[CẦN BỔ SUNG] kênh chat hoặc công cụ hỗ trợ.</p></article>
+          <article class="card reveal"><div class="icon">⚖</div><h3>Cookie / Điều khoản</h3><p class="muted">Nên có nếu website có tracking, form liên hệ hoặc xử lý dữ liệu cá nhân.</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand-mark" aria-hidden="true">viettel<span>networks</span></div>
+          <p class="muted" style="color:rgba(255,255,255,0.72);margin-top:14px">Tagline chính thức: <strong>[CẦN BỔ SUNG]</strong></p>
+        </div>
+        <div>
+          <div class="footer-title">Menu</div>
+          <div class="footer-links">
+            <a href="#tong-quan">Tổng quan</a>
+            <a href="#loi-ich">Lợi ích</a>
+            <a href="#cach-hoat-dong">Cách hoạt động</a>
+            <a href="#use-case">Use case</a>
+            <a href="#faq">FAQ</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-title">Pháp lý</div>
+          <div class="footer-links">
+            <a href="[CẦN BỔ SUNG URL]">Chính sách bảo mật</a>
+            <a href="[CẦN BỔ SUNG URL]">Điều khoản sử dụng</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-title">Liên hệ</div>
+          <div class="footer-links">
+            <span>Email: [CẦN BỔ SUNG]</span>
+            <span>Số điện thoại: [CẦN BỔ SUNG]</span>
+            <span>Địa chỉ: [CẦN BỔ SUNG]</span>
+            <span>Form liên hệ: [CẦN BỔ SUNG]</span>
+            <a href="https://www.facebook.com/groups/624082401757181" rel="noopener noreferrer" target="_blank">Facebook/Fanpage</a>
+            <span>Các kênh chính thức khác: [CẦN BỔ SUNG]</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© [CẦN BỔ SUNG NĂM] [CẦN BỔ SUNG TÊN PHÁP NHÂN/ĐƠN VỊ SỞ HỮU]</span>
+        <span>Không sử dụng chứng nhận/huy hiệu nếu chưa có dữ liệu được cung cấp.</span>
+      </div>
+    </div>
+  </footer>
+
+  <aside class="sticky-cta" id="stickyCta" aria-label="Liên hệ tư vấn nhanh">
+    <strong>Liên hệ tư vấn triển khai Number Verification</strong>
+    <a class="btn btn-primary" href="#lien-he">Liên hệ tư vấn</a>
+  </aside>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type":"Question","name":"Number Verification có thay thế hoàn toàn OTP SMS không?","acceptedAnswer":{"@type":"Answer","text":"API giúp giảm bước nhập OTP SMS và có thể thay thế hoặc bổ trợ OTP SMS trong một số luồng phù hợp. Với nghiệp vụ rủi ro cao, nên kết hợp thêm nhiều tín hiệu và mô hình đánh giá rủi ro."}},
+      {"@type":"Question","name":"API xác minh bằng cách nào?","acceptedAnswer":{"@type":"Answer","text":"API sử dụng tín hiệu mạng di động/SIM để xác định số điện thoại gắn với thiết bị, sau đó trả kết quả cho backend qua /verify hoặc /device-phone-number."}},
+      {"@type":"Question","name":"Người dùng có cần nhập mã OTP không?","acceptedAnswer":{"@type":"Answer","text":"Mục tiêu của API là xác thực không tương tác. Người dùng không cần đọc SMS, nhập mã OTP hoặc cài thêm ứng dụng xác thực."}}
+    ]
+  }
+  </script>
+
+  <script>
+    const mobileToggle = document.getElementById('mobileToggle');
+    const mainNav = document.getElementById('mainNav');
+    mobileToggle.addEventListener('click', () => {
+      const isOpen = mainNav.classList.toggle('mobile-open');
+      document.body.classList.toggle('menu-open', isOpen);
+      mobileToggle.setAttribute('aria-expanded', String(isOpen));
+      mobileToggle.setAttribute('aria-label', isOpen ? 'Đóng menu' : 'Mở menu');
+    });
+    mainNav.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        mainNav.classList.remove('mobile-open');
+        document.body.classList.remove('menu-open');
+        mobileToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach((button) => {
+      button.addEventListener('click', () => {
+        const targetId = button.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((btn) => btn.setAttribute('aria-selected', 'false'));
+        document.querySelectorAll('.tab-panel').forEach((panel) => panel.classList.remove('active'));
+        button.setAttribute('aria-selected', 'true');
+        document.getElementById(targetId).classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.faq-trigger').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const item = trigger.closest('.faq-item');
+        item.classList.toggle('open');
+      });
+    });
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+    const stickyCta = document.getElementById('stickyCta');
+    const toggleSticky = () => {
+      stickyCta.classList.toggle('show', window.scrollY > 720);
+    };
+    window.addEventListener('scroll', toggleSticky, { passive: true });
+    toggleSticky();
+  </script>
+</body>
+</html>
